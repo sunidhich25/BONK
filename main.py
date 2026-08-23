@@ -1,23 +1,51 @@
-import cv2
+#!/usr/bin/env python3
 
-cap = cv2.VideoCapture(0)
-
-if not cap.isOpened():
-    print("Could not open camera")
-    exit()
+import sys
+import traceback
 
 
-while True:
-    ret, frame = cap.read()
+def _fatal(msg: str):
+    print("\n" + "*" * 10)
+    print("  WHACKER! failed to start")
+    print("*" * 10)
+    print(msg)
+    sys.exit(1)
+try:
+    import cv2           
+    import mediapipe     
+    import pygame        
+    import numpy         
+except ImportError as e:
+    _fatal(
+        f"Missing dependency: {e}\n"
+        "Please install requirements:\n"
+        "    pip install -r requirements.txt"
+    )
+from src.camera import probe_camera
 
-    if not ret:
-        print("Failed to grab frame")
-        break
+cambool, camstr = probe_camera()
+if not cambool:
+    print(f"\n[WARNING] Webcam not available: {camstr}")
+from src.hand_tracker import HandTracker
 
-    cv2.imshow("Camera Test", frame)
+tracker = HandTracker()
 
-    if cv2.waitKey(1) & 0xFF == ord("q"):
-        break
+if cambool:
+    opened = tracker.open()
+    if not opened:
+        print("[WARNING] HandTracker.open() failed launching without hand tracking.")
+else:
+    opened = False   
 
-cap.release()
-cv2.destroyAllWindows()
+from src.game import Game
+
+try:
+    game = Game(tracker)
+    game.run()
+except KeyboardInterrupt:
+    print("\nInterrupted by user.")
+except Exception:
+    traceback.print_exc()
+finally:
+    tracker.close()
+    print(" WHACKER!")

@@ -1,17 +1,3 @@
-"""
-effects.py
-==========
-Particle effects, screen shake, screen flash, shockwave ring, floating text.
-
-NEW IN THIS VERSION
-───────────────────
-• ScreenShake: offsets the render surface for N frames after a hit.
-  game.py calls effects.shake(n_frames) and ui.py applies the offset.
-• spawn_hit_big(): 48-particle burst for bonus moles.
-• spawn_shockwave(): expanding translucent ring that fades out quickly.
-• Particles slightly larger (4-12 px instead of 4-10).
-• FloatingText now scales up on birth for a punchy entrance.
-"""
 
 import math
 import random
